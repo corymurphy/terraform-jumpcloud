@@ -77,7 +77,7 @@ jobs:
               fi
               
               echo "Building for $GOOS/$GOARCH..."
-              GOOS=$GOOS GOARCH=$GOARCH go build -o "$OUTPUT" -trimpath -ldflags="-s -w"
+              GOOS=$GOOS GOARCH=$GOARCH go build -o "dist/$OUTPUT" -trimpath -ldflags="-s -w"
               
               ZIP_NAME="terraform-provider-${PROVIDER_NAME}_${VERSION#v}_${GOOS}_${GOARCH}.zip"
               zip "$ZIP_NAME" "$OUTPUT"
@@ -87,6 +87,7 @@ jobs:
 
       - name: create checksums
         run: |
+          cd dist/
           sha256sum terraform-provider-${PROVIDER_NAME}_${VERSION#v}_*.zip > terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS
 
       # - name: build
