@@ -87,7 +87,7 @@ jobs:
 
       - name: create checksums
         run: |
-          sha256sum terraform-provider-${PROVIDER_NAME}_${VERSION}_*.zip > terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS
+          sha256sum terraform-provider-${PROVIDER_NAME}_${VERSION#v}_*.zip > terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS
 
       # - name: build
       #   run: | 
