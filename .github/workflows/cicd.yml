@@ -1,6 +1,7 @@
-name: release
+name: cicd
 
 on:
+  pull_request:
   push:
     branches:
       - main
@@ -15,7 +16,20 @@ env:
   GO_VERSION: "1.25"
 
 jobs:
-  tag-version:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git checkout $VERSION
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - run: go mod tidy
+      - run: go test .
+
+  get-version:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.bump.outputs.version }}
@@ -47,10 +61,13 @@ jobs:
 
   release:
     runs-on: ubuntu-latest
-    needs: tag-version
+    needs: 
+      - get-version
+      - test
+    if: success() && github.ref == 'refs/heads/main'
 
     env:
-      VERSION: ${{ needs.tag-version.outputs.version }}
+      VERSION: ${{ needs.get-version.outputs.version }}
 
     steps:
       - uses: actions/checkout@v4
@@ -100,64 +117,6 @@ jobs:
           cd dist/
           sha256sum terraform-provider-jumpcloud_${VERSION#v}_manifest.json terraform-provider-${PROVIDER_NAME}_${VERSION#v}_*.zip > terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS
 
-      # - name: build
-      #   run: | 
-      #     VERSION_NUM=${VERSION#v}
-
-      #     PLATFORMS=(
-      #       "linux_amd64"
-      #       "linux_arm64"
-      #       "darwin_amd64"
-      #       "darwin_arm64"
-      #       "windows_amd64"
-      #       "windows_arm64"
-      #     )
-
-      #     for p in "${PLATFORMS[@]}"; do
-      #       GOOS="${p%_*}"
-      #       GOARCH="${p#*_}"
-
-      #       OUT="terraform-provider-${PROVIDER_NAME}_${VERSION_NUM}_${GOOS}_${GOARCH}"
-
-      #       echo "building $OUT"
-
-      #       GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=0 \
-      #         go build -o "dist/${OUT}" $MODULE_PATH
-      #     done
-
-        # run: |
-        #   platforms=(
-        #     "linux_amd64"
-        #     "linux_arm64"
-        #     "darwin_amd64"
-        #     "darwin_arm64"
-        #     "windows_amd64"
-        #     "windows_arm64"
-        #   )
-
-        #   for platform in "${platforms[@]}"; do
-        #     GOOS="${platform%_*}"
-        #     GOARCH="${platform#*_}"
-
-        #     filename="terraform-provider-${PROVIDER_NAME}_${VERSION#v}_${GOOS}_${GOARCH}"
-        #     output="dist/${filename}"
-
-        #     if [ "$GOOS" = "windows" ]; then
-        #       output="${output}.exe"
-        #     fi
-
-        #     echo "Building $output"
-        #     GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=0 \
-        #       go build -ldflags "-s -w" -o "$output" $MODULE_PATH
-        #   done
-
-
-
-      # - name: create checksums
-      #   run: |
-      #     cd dist
-      #     sha256sum * > "terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS"
-
       - name: import gpg key
         run: |
           echo "${{ secrets.GPG_PRIVATE_KEY }}" | gpg --batch --yes --import
@@ -176,7 +135,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # TAG=${{ steps.bump.outputs.tag }}
           TAG="$VERSION"
 
           echo "creating release for $TAG"
