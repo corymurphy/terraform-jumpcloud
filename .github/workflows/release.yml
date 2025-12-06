@@ -106,6 +106,9 @@ jobs:
           echo "${{ secrets.GPG_PASSPHRASE }}" | gpg --armor --detach-sign \
             --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
             "terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS"
+          echo "${{ secrets.GPG_PASSPHRASE }}" | gpg --detach-sign \
+            --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            "terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS"
 
       - name: create github release
         env:
