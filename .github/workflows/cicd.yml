@@ -88,16 +88,18 @@ jobs:
           for GOOS in linux darwin windows; do
             for GOARCH in amd64 arm64; do
               OUTPUT="terraform-provider-${PROVIDER_NAME}_${VERSION#v}"
-              if [ "$GOOS" = "windows" ]; then
-                OUTPUT="${OUTPUT}.exe"
-              fi
+              # if [ "$GOOS" = "windows" ]; then
+              #   OUTPUT="${OUTPUT}.exe"
+              # fi
               
               echo "Building for $GOOS/$GOARCH..."
               GOOS=$GOOS GOARCH=$GOARCH go build -o "dist/$OUTPUT" -trimpath -ldflags="-s -w"
               
               ZIP_NAME="terraform-provider-${PROVIDER_NAME}_${VERSION#v}_${GOOS}_${GOARCH}.zip"
-              zip "dist/$ZIP_NAME" "dist/$OUTPUT"
-              rm "dist/$OUTPUT"
+              cd dist/
+              zip "$ZIP_NAME" "$OUTPUT"
+              rm "$OUTPUT"
+              cd ../
             done
           done
 
