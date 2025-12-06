@@ -84,10 +84,21 @@ jobs:
             done
           done
 
+      - name: create manifest
+        run: |
+          cat > dist/terraform-provider-jumpcloud_${VERSION}_manifest.json << EOF
+          {
+            "version": 1,
+            "metadata": {
+              "protocol_versions": ["5.0", "6.0"]
+            }
+          }
+          EOF
+
       - name: create checksums
         run: |
           cd dist/
-          sha256sum terraform-provider-${PROVIDER_NAME}_${VERSION#v}_*.zip > terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS
+          sha256sum terraform-provider-jumpcloud_${VERSION#v}_manifest.json terraform-provider-${PROVIDER_NAME}_${VERSION#v}_*.zip > terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS
 
       # - name: build
       #   run: | 
@@ -140,21 +151,12 @@ jobs:
         #       go build -ldflags "-s -w" -o "$output" $MODULE_PATH
         #   done
 
-      - name: create manifest
-        run: |
-          cat > terraform-provider-jumpcloud_${VERSION}_manifest.json << EOF
-          {
-            "version": 1,
-            "metadata": {
-              "protocol_versions": ["5.0", "6.0"]
-            }
-          }
-          EOF
 
-      - name: create checksums
-        run: |
-          cd dist
-          sha256sum * > "terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS"
+
+      # - name: create checksums
+      #   run: |
+      #     cd dist
+      #     sha256sum * > "terraform-provider-${PROVIDER_NAME}_${VERSION#v}_SHA256SUMS"
 
       - name: import gpg key
         run: |
