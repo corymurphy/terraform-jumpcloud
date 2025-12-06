@@ -78,9 +78,9 @@ jobs:
               echo "Building for $GOOS/$GOARCH..."
               GOOS=$GOOS GOARCH=$GOARCH go build -o "dist/$OUTPUT" -trimpath -ldflags="-s -w"
               
-              ZIP_NAME="dist/terraform-provider-${PROVIDER_NAME}_${VERSION#v}_${GOOS}_${GOARCH}.zip"
-              zip "$ZIP_NAME" "dist/$OUTPUT"
-              rm "$OUTPUT"
+              ZIP_NAME="terraform-provider-${PROVIDER_NAME}_${VERSION#v}_${GOOS}_${GOARCH}.zip"
+              zip "dist/$ZIP_NAME" "dist/$OUTPUT"
+              rm "dist/$OUTPUT"
             done
           done
 
