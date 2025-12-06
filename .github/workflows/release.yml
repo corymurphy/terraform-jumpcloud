@@ -66,7 +66,6 @@ jobs:
       - name: create dist dir
         run: mkdir -p dist
 
-
       - name: build binaries
         run: |
           for GOOS in linux darwin windows; do
@@ -80,7 +79,7 @@ jobs:
               GOOS=$GOOS GOARCH=$GOARCH go build -o "dist/$OUTPUT" -trimpath -ldflags="-s -w"
               
               ZIP_NAME="dist/terraform-provider-${PROVIDER_NAME}_${VERSION#v}_${GOOS}_${GOARCH}.zip"
-              zip "$ZIP_NAME" "$OUTPUT"
+              zip "$ZIP_NAME" "dist/$OUTPUT"
               rm "$OUTPUT"
             done
           done
