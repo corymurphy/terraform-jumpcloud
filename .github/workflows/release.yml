@@ -65,8 +65,10 @@ jobs:
         run: mkdir -p dist
 
       - name: build
-        run: |
-          platforms=(
+        run: | 
+          VERSION_NUM=${VERSION#v}
+
+          PLATFORMS=(
             "linux_amd64"
             "linux_arm64"
             "darwin_amd64"
@@ -75,21 +77,54 @@ jobs:
             "windows_arm64"
           )
 
-          for platform in "${platforms[@]}"; do
-            GOOS="${platform%_*}"
-            GOARCH="${platform#*_}"
+          for p in "${PLATFORMS[@]}"; do
+            GOOS="${p%_*}"
+            GOARCH="${p#*_}"
 
-            filename="terraform-provider-${PROVIDER_NAME}_${VERSION#v}_${GOOS}_${GOARCH}"
-            output="dist/${filename}"
+            OUT="terraform-provider-${PROVIDER_NAME}_${VERSION_NUM}_${GOOS}_${GOARCH}"
 
-            if [ "$GOOS" = "windows" ]; then
-              output="${output}.exe"
-            fi
+            echo "building $OUT"
 
-            echo "Building $output"
             GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=0 \
-              go build -ldflags "-s -w" -o "$output" $MODULE_PATH
+              go build -o "dist/${OUT}" $MODULE_PATH
           done
+
+        # run: |
+        #   platforms=(
+        #     "linux_amd64"
+        #     "linux_arm64"
+        #     "darwin_amd64"
+        #     "darwin_arm64"
+        #     "windows_amd64"
+        #     "windows_arm64"
+        #   )
+
+        #   for platform in "${platforms[@]}"; do
+        #     GOOS="${platform%_*}"
+        #     GOARCH="${platform#*_}"
+
+        #     filename="terraform-provider-${PROVIDER_NAME}_${VERSION#v}_${GOOS}_${GOARCH}"
+        #     output="dist/${filename}"
+
+        #     if [ "$GOOS" = "windows" ]; then
+        #       output="${output}.exe"
+        #     fi
+
+        #     echo "Building $output"
+        #     GOOS=$GOOS GOARCH=$GOARCH CGO_ENABLED=0 \
+        #       go build -ldflags "-s -w" -o "$output" $MODULE_PATH
+        #   done
+
+      - name: create manifest
+        run: |
+          cat > terraform-provider-jumpcloud_${VERSION}_manifest.json << EOF
+          {
+            "version": 1,
+            "metadata": {
+              "protocol_versions": ["5.0", "6.0"]
+            }
+          }
+          EOF
 
       - name: create checksums
         run: |
