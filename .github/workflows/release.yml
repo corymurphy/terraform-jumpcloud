@@ -86,7 +86,7 @@ jobs:
 
       - name: create manifest
         run: |
-          cat > dist/terraform-provider-jumpcloud_${VERSION}_manifest.json << EOF
+          cat > dist/terraform-provider-jumpcloud_${VERSION#v}_manifest.json << EOF
           {
             "version": 1,
             "metadata": {
